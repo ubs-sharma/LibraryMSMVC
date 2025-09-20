@@ -26,8 +26,8 @@ CREATE TABLE tblBooks (
     BookPubName NVARCHAR(50) NULL,
     BookISBN NVARCHAR(50) NULL,
     Copyright INT NULL,
-    DateAdded CHAR(10) NULL,
-    Status NVARCHAR(50) NULL
+    DateAdded CHAR(10) NOT NULL  DEFAULT CONVERT(CHAR(10), GETDATE(), 120),
+    Status NVARCHAR(50)  NULL
 );
 
 
@@ -87,7 +87,7 @@ END;
 
 
 CREATE TABLE tblTransaction (
-    TranId INT NOT NULL PRIMARY KEY,
+    TranId INT NOT NULL PRIMARY KEY IDENTITY,
     BookId INT NULL,
     BookTitle NVARCHAR(50) NULL,
     BookISBN NVARCHAR(50) NULL,
@@ -97,7 +97,7 @@ CREATE TABLE tblTransaction (
     UserName NVARCHAR(50) NULL
 );
 
-
+SET IDENTITY_INSERT tblTransaction ON;
 INSERT INTO tblTransaction (
     TranId, BookId, BookTitle, BookISBN, TranStatus, TranDate, UserId, UserName
 )
@@ -117,7 +117,7 @@ VALUES
 (13, 3024, 'The Prime Minister Of Drug Addict', '978-1-4169-1481-0', 'Requested', '5/25/2020', 10002, 'Kottan'),
 (14, 3024, 'Ending Parkinsons Disease', '978-1-5416-4725-3', 'Requested', '5/25/2020', 10002, 'Kottan'),
 (15, 3024, 'Catch Me If You Ds', '978-1-4169-1481-0', 'Requested', '5/25/2020', 10002, 'Kottan');
-
+SET IDENTITY_INSERT tblTransaction OFF;
 
 CREATE TABLE tblUsers (
     UserId INT NOT NULL PRIMARY KEY,

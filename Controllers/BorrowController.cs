@@ -18,7 +18,7 @@ namespace LibraryMSMVC.Controllers
         private UserEntity userDb = new UserEntity();
         private BookEntity bookDb = new BookEntity();
         private TransEntity transDb = new TransEntity();
-       
+
 
         // Returns user books borrow view, here user can request for a book.
         public ActionResult Index(int? userId, string userName)
@@ -88,48 +88,48 @@ namespace LibraryMSMVC.Controllers
         {
             /*try
             {*/
-                if (transDb.tblTransactions.Where(t => t.UserId == userId).Count() < 6)
+            if (transDb.tblTransactions.Where(t => t.UserId == userId).Count() < 6)
+            {
+                if (bookId != null)
                 {
-                    if (bookId != null)
+                    tblBook book = bookDb.tblBooks.FirstOrDefault(b => b.BookId == bookId);
+                    if (book == null)
                     {
-                        tblBook book = bookDb.tblBooks.FirstOrDefault(b => b.BookId == bookId);
-                        if (book == null)
+                        return HttpNotFound();
+                    }
+                    if (book.BookCopies > 0)
+                    {
+                        book.BookCopies = book.BookCopies - 1;
+                        tblTransaction trans = new tblTransaction()
                         {
-                            return HttpNotFound();
-                        }
-                        if (book.BookCopies > 0)
-                        {
-                            book.BookCopies = book.BookCopies - 1;
-                            tblTransaction trans = new tblTransaction()
-                            {
-                                BookId = book.BookId,
-                                BookTitle = book.BookTitle,
-                                BookISBN = book.BookISBN,
-                                TranDate = DateTime.Now.ToShortDateString(),
-                                TranStatus = "Requested",
-                                UserId = userId,
-                                UserName = userName,
-                            };
-                            bookDb.SaveChanges();
-                            transDb.tblTransactions.Add(trans);
-                            transDb.SaveChanges();
-                            Session["requestMsg"] = "Requested successfully";
-                        }
-                        else
-                        {
-                            Session["requestMsg"] = "Sorry you cant take, Book copy is zero";
-                        }
+                            BookId = book.BookId,
+                            BookTitle = book.BookTitle,
+                            BookISBN = book.BookISBN,
+                            TranDate = DateTime.Now.ToShortDateString(),
+                            TranStatus = "Requested",
+                            UserId = userId,
+                            UserName = userName,
+                        };
+                        int bookSaveResult = bookDb.SaveChanges();
+                        transDb.tblTransactions.Add(trans);
+                        transDb.SaveChanges();
+                        Session["requestMsg"] = "Requested successfully";
                     }
                     else
                     {
-                        return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                        Session["requestMsg"] = "Sorry you cant take, Book copy is zero";
                     }
                 }
                 else
                 {
-                    Session["requestMsg"] = "Sorry you cant take more than six books";
+                    return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
                 }
-                return RedirectToAction("Index", "Borrow", new { userId = userId, userName = userName });
+            }
+            else
+            {
+                Session["requestMsg"] = "Sorry you cant take more than six books";
+            }
+            return RedirectToAction("Index", "Borrow", new { userId = userId, userName = userName });
             /*}
             catch (Exception)
             {
@@ -144,6 +144,6 @@ namespace LibraryMSMVC.Controllers
             Session.Remove("requestMsg");
             return RedirectToAction("Index", "Borrow", new { userId = userId, userName = userName });
         }
-        
+
     }
 }
